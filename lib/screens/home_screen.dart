@@ -53,12 +53,15 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: const BoxDecoration(color: Color(0xFFF76C8A), borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30))),
               child: Row(
                 children: [
-                  const Icon(Icons.menu, color: Colors.white),
-                  const SizedBox(width: 16),
                   const Expanded(child: Text('ArisanKu', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold))),
-                  const Icon(Icons.notifications, color: Colors.white),
-                  const SizedBox(width: 12),
-                  const CircleAvatar(backgroundColor: Colors.white54, child: Icon(Icons.person, color: Colors.white)),
+                  IconButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Nanti notifnya kita bikin berfungsi 💕')),
+                      );
+                    },
+                    icon: const Icon(Icons.notifications, color: Colors.white),
+                  ),
                 ],
               ),
             ),
