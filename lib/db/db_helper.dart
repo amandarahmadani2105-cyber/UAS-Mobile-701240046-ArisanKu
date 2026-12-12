@@ -4,97 +4,115 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:sqflite/sqflite.dart';
 import '../models/arisan.dart';
 
-// DATABASE HELPER - MENGGUNAKAN SQLite (Sesuai ketentuan dosen)
 class DatabaseHelper {
   static Database? _db;
+  static bool _isOpening = false;
 
-  // 1. KONEKSI SQLite
   Future<Database?> _getDb() async {
+    if (_db != null) return _db!;
+    if (_isOpening) {
+      // Tunggu bentar kalo lagi dibuka
+      await Future.delayed(const Duration(milliseconds: 100));
+      return _db;
+    }
+    _isOpening = true;
     try {
-      if (_db != null) return _db!;
       var factory = databaseFactoryFfiWeb;
-      _db = await factory.openDatabase('arisan.db',
+      _db = await factory.openDatabase(
+        'arisan.db',
         options: OpenDatabaseOptions(
           version: 1,
           onCreate: (db, version) async {
-            await db.execute('CREATE TABLE arisan(id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT, owner TEXT, nominal INTEGER, tanggalBayar TEXT, caraBayar TEXT)');
+            await db.execute(
+              'CREATE TABLE arisan(id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT, owner TEXT, nominal INTEGER, tanggalBayar TEXT, caraBayar TEXT, isPaid INTEGER DEFAULT 0)',
+            );
           },
         ),
       );
-      return _db!;
-    } catch (e) {
-      return null; // Kalo di Web gagal, pake cadangan
+    } catch (_) {
+      _db = null;
     }
+    _isOpening = false;
+    return _db;
   }
 
-  // CADANGAN BUAT WEB - biar demo di Chrome tetep jalan
-  Future<void> _saveBackup(List<Arisan> list) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('arisan_backup', list.map((e) => jsonEncode(e.toMap())).toList());
-  }
-
-  Future<List<Arisan>> _loadBackup() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonList = prefs.getStringList('arisan_backup') ?? [];
-    return jsonList.map((e) => Arisan.fromMap(jsonDecode(e))).toList();
-  }
-
-  // INSERT - SQLite
+  // INSERT - CEPET! Gak load semua lagi!
   Future<int> insertArisan(Arisan a) async {
-    final db = await _getDb();
-    if (db != null) {
-      try {
-        return await db.insert('arisan', a.toMap());
-      } catch (_) {}
-    }
-    // Kalo SQLite gagal di Web, simpen cadangan
-    final list = await _loadBackup();
-    int newId = list.isEmpty ? 1 : (list.map((e) => e.id ?? 0).reduce((x, y) => x > y ? x : y)) + 1;
-    list.add(Arisan(id: newId, nama: a.nama, owner: a.owner, nominal: a.nominal, tanggalBayar: a.tanggalBayar, caraBayar: a.caraBayar));
-    await _saveBackup(list);
-    return newId;
+    // 1. Simpan ke backup dulu (paling cepet, biar gak ilang)
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final old = prefs.getStringList('arisan_backup') ?? [];
+      old.add(jsonEncode(a.toMap()));
+      await prefs.setStringList('arisan_backup', old);
+    } catch (_) {}
+
+    // 2. Baru simpan ke SQLite, gak usah ditungguin lama-lama
+    try {
+      final db = await _getDb();
+      if (db != null) {
+        await db.insert('arisan', a.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    } catch (_) {}
+    return a.id ?? 0;
   }
 
-  // GET ALL - SQLite
   Future<List<Arisan>> getAllArisan() async {
-    final db = await _getDb();
-    if (db != null) {
-      try {
+    // Coba SQLite dulu
+    try {
+      final db = await _getDb();
+      if (db != null) {
         final maps = await db.query('arisan');
-        if (maps.isNotEmpty) return maps.map((e) => Arisan.fromMap(e)).toList();
-      } catch (_) {}
+        if (maps.isNotEmpty) {
+          return maps.map((e) => Arisan.fromMap(e)).toList();
+        }
+      }
+    } catch (_) {}
+    // Kalo SQLite kosong / error, ambil dari backup
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonList = prefs.getStringList('arisan_backup') ?? [];
+      return jsonList.map((e) => Arisan.fromMap(jsonDecode(e))).toList();
+    } catch (_) {
+      return [];
     }
-    return await _loadBackup();
   }
 
-  // UPDATE - SQLite
   Future<int> updateArisan(Arisan a) async {
-    final db = await _getDb();
-    if (db != null) {
-      try {
+    // Update backup dulu
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final old = prefs.getStringList('arisan_backup') ?? [];
+      final list = old.map((e) => Arisan.fromMap(jsonDecode(e))).toList();
+      final idx = list.indexWhere((e) => e.id == a.id);
+      if (idx != -1) {
+        list[idx] = a;
+        await prefs.setStringList('arisan_backup', list.map((e) => jsonEncode(e.toMap())).toList());
+      }
+    } catch (_) {}
+    // Update SQLite
+    try {
+      final db = await _getDb();
+      if (db != null) {
         await db.update('arisan', a.toMap(), where: 'id = ?', whereArgs: [a.id]);
-      } catch (_) {}
-    }
-    final list = await _loadBackup();
-    final idx = list.indexWhere((e) => e.id == a.id);
-    if (idx != -1) {
-      list[idx] = a;
-      await _saveBackup(list);
-    }
+      }
+    } catch (_) {}
     return 1;
   }
 
-  // DELETE - SQLite
   Future<int> deleteArisan(int id) async {
-    final db = await _getDb();
-    if (db != null) {
-      try {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final old = prefs.getStringList('arisan_backup') ?? [];
+      final list = old.map((e) => Arisan.fromMap(jsonDecode(e))).toList();
+      list.removeWhere((e) => e.id == id);
+      await prefs.setStringList('arisan_backup', list.map((e) => jsonEncode(e.toMap())).toList());
+    } catch (_) {}
+    try {
+      final db = await _getDb();
+      if (db != null) {
         await db.delete('arisan', where: 'id = ?', whereArgs: [id]);
-      } catch (_) {}
-    }
-    final list = await _loadBackup();
-    list.removeWhere((e) => e.id == id);
-    await _saveBackup(list);
+      }
+    } catch (_) {}
     return 1;
   }
 }

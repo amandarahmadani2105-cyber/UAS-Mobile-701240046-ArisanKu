@@ -6,7 +6,7 @@ import 'providers/arisan_provider.dart';
 import 'screens/home_screen.dart';
 
 void main() {
-  databaseFactory = databaseFactoryFfiWeb; // Aktifin SQLite buat Web
+  databaseFactory = databaseFactoryFfiWeb;
   runApp(const MyApp());
 }
 
@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'ArisanKu',
-        theme: ThemeData(primarySwatch: Colors.pink),
+        theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFFFE4EC)),
         home: const HomeScreen(),
       ),
     );

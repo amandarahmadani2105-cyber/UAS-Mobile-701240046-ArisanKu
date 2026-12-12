@@ -9,65 +9,125 @@ class AddScreen extends StatefulWidget {
 }
 
 class _AddScreenState extends State<AddScreen> {
-  final _nama = TextEditingController();
-  final _owner = TextEditingController();
-  final _nominal = TextEditingController();
-  String _tanggal = '12/12/2026';
+  final _namaController = TextEditingController();
+  final _ownerController = TextEditingController();
+  final _nominalController = TextEditingController();
+  final _tanggalController = TextEditingController();
   String _cara = 'Transfer';
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _ownerController.dispose();
+    _nominalController.dispose();
+    _tanggalController.dispose();
+    super.dispose();
+  }
+
+  void _simpan() {
+    final nama = _namaController.text.trim();
+    final owner = _ownerController.text.trim();
+    final nominalText = _nominalController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
+    final tanggal = _tanggalController.text.trim();
+
+    if (nama.isEmpty || owner.isEmpty || nominalText.isEmpty || tanggal.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Isi semua dulu ya!'), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    final nominal = int.tryParse(nominalText) ?? 0;
+
+    // Langsung simpan + langsung balik! Gak ada await, gak ada muter!
+    context.read<ArisanProvider>().addArisan(nama, owner, nominal, tanggal, _cara);
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Berhasil disimpan! 💕'), backgroundColor: Colors.green),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Arisan'), backgroundColor: Colors.pink, foregroundColor: Colors.white),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      backgroundColor: const Color(0xFFFFE4EC),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF76C8A),
+        foregroundColor: Colors.white,
+        title: const Text('Tambah Arisan', style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(controller: _nama, decoration: const InputDecoration(labelText: 'Nama Arisan', border: OutlineInputBorder())),
-            const SizedBox(height: 12),
-            TextField(controller: _owner, decoration: const InputDecoration(labelText: 'Owner', border: OutlineInputBorder())),
-            const SizedBox(height: 12),
-            TextField(controller: _nominal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal - angka aja, contoh: 100000', border: OutlineInputBorder())),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: Text('Tanggal: $_tanggal')),
-              TextButton(
-                onPressed: () async {
-                  final p = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2030));
-                  if (p != null) setState(() => _tanggal = '${p.day}/${p.month}/${p.year}');
-                },
-                child: const Text('Pilih Tanggal'),
-              ),
-            ]),
-            DropdownButtonFormField<String>(
-              value: _cara,
-              items: ['Transfer', 'Cash', 'QRIS'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (v) => setState(() => _cara = v!),
-              decoration: const InputDecoration(labelText: 'Cara Bayar', border: OutlineInputBorder()),
+            const Text('Nama Arisan', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            TextField(controller: _namaController, decoration: _decoration('Contoh: Arisan Keluarga')),
+            const SizedBox(height: 16),
+            const Text('Owner / Nama Ketua', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            TextField(controller: _ownerController, decoration: _decoration('Contoh: Amanda')),
+            const SizedBox(height: 16),
+            const Text('Nominal (angka aja, contoh: 100000)', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            TextField(controller: _nominalController, keyboardType: TextInputType.number, decoration: _decoration('Contoh: 100000')),
+            const SizedBox(height: 16),
+            const Text('Tanggal Bayar', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _tanggalController,
+              readOnly: true,
+              onTap: () async {
+                final picked = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2030));
+                if (picked != null) {
+                  _tanggalController.text = '${picked.day}/${picked.month}/${picked.year}';
+                }
+              },
+              decoration: _decoration('Pilih tanggal'),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            const Text('Cara Bayar', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              child: DropdownButton<String>(
+                value: _cara,
+                isExpanded: true,
+                underline: const SizedBox(),
+                items: const [
+                  DropdownMenuItem(value: 'Transfer', child: Text('Transfer')),
+                  DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                  DropdownMenuItem(value: 'QRIS', child: Text('QRIS')),
+                ],
+                onChanged: (v) => setState(() => _cara = v ?? 'Transfer'),
+              ),
+            ),
+            const SizedBox(height: 30),
             SizedBox(
               width: double.infinity,
+              height: 55,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.pink),
-                onPressed: () async {
-                  // Bersihin nominal - buang titik, koma, Rp, spasi!
-                  String bersih = _nominal.text.replaceAll(RegExp(r'[^0-9]'), '');
-                  int nominalAngka = int.tryParse(bersih) ?? 0;
-
-                  await context.read<ArisanProvider>().addArisan(_nama.text, _owner.text, nominalAngka, _tanggal, _cara);
-
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('BERHASIL DISIMPAN!')));
-                    Navigator.pop(context);
-                  }
-                },
-                child: const Text('Simpan', style: TextStyle(color: Colors.white)),
+                onPressed: _simpan,
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF76C8A), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                child: const Text('Simpan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  InputDecoration _decoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 }
