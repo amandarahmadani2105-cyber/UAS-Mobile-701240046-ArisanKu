@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
 import 'add_screen.dart';
+import 'detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,6 +32,73 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Rp $out';
   }
 
+  void _showNotif() {
+    final all = context.read<ArisanProvider>().list;
+    final belum = all.where((e) => !e.isPaid).toList();
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Pengingat 💕'),
+        content: belum.isEmpty
+            ? const Text('Semua arisan sudah dibayar 🎉\nKamu hebat!')
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Ada ${belum.length} arisan belum bayar:'),
+                  const SizedBox(height: 10),
+                  ...belum.map((e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text('• ${e.nama} - ${formatRp(e.nominal)} • Tiap tgl ${e.tanggalBayar}'),
+                      )),
+                ],
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Oke, Siap!'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _hapusArisan(BuildContext context, dynamic a) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Arisan?'),
+        content: Text('Yakin hapus ${a.nama}?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              if (a.id != null) context.read<ArisanProvider>().deleteArisan(a.id!);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Berhasil dihapus!'), backgroundColor: Colors.red),
+              );
+            },
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tombolTulisan(String label, Color warna, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 72,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(10)),
+        child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ArisanProvider>();
@@ -55,11 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   const Expanded(child: Text('ArisanKu', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold))),
                   IconButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Nanti notifnya kita bikin berfungsi 💕')),
-                      );
-                    },
+                    onPressed: _showNotif,
                     icon: const Icon(Icons.notifications, color: Colors.white),
                   ),
                 ],
@@ -102,20 +166,50 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemBuilder: (context, i) {
                         final a = filtered[i];
                         final isPaid = a.isPaid;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 14),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 3))]),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [Expanded(child: Text(a.nama, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, decoration: isPaid ? TextDecoration.lineThrough : null, color: isPaid ? Colors.grey : Colors.black))), Checkbox(value: isPaid, activeColor: const Color(0xFFF76C8A), onChanged: (_) => context.read<ArisanProvider>().togglePaid(a))]),
-                              Text('Owner • ${a.owner}', style: const TextStyle(fontSize: 15)),
-                              const SizedBox(height: 10),
-                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(formatRp(a.nominal), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isPaid ? Colors.grey : const Color(0xFFC62828), decoration: isPaid ? TextDecoration.lineThrough : null)), Text('Tiap tgl ${a.tanggalBayar} • ${a.caraBayar}')]),
-                              const SizedBox(height: 10),
-                              isPaid ? const Text('✓ Sudah Bayar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)) : Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFCDD2), borderRadius: BorderRadius.circular(10)), child: const Text('⚠️ Belum Bayar • Jangan Lupa', style: TextStyle(color: Color(0xFF8E0000), fontWeight: FontWeight.bold))),
-                            ],
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 14),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 3))]),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // ===== KIRI: ISI ARISAN =====
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(children: [Expanded(child: Text(a.nama, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, decoration: isPaid ? TextDecoration.lineThrough : null, color: isPaid ? Colors.grey : Colors.black))), Checkbox(value: isPaid, activeColor: const Color(0xFFF76C8A), onChanged: (_) => context.read<ArisanProvider>().togglePaid(a))]),
+                                      Text('Owner • ${a.owner}', style: const TextStyle(fontSize: 15)),
+                                      const SizedBox(height: 10),
+                                      Text(formatRp(a.nominal), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isPaid ? Colors.grey : const Color(0xFFC62828), decoration: isPaid ? TextDecoration.lineThrough : null)),
+                                      const SizedBox(height: 4),
+                                      Text('Tiap tgl ${a.tanggalBayar} • ${a.caraBayar}'),
+                                      const SizedBox(height: 10),
+                                      isPaid ? const Text('✓ Sudah Bayar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)) : Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFCDD2), borderRadius: BorderRadius.circular(10)), child: const Text('⚠️ Belum Bayar', style: TextStyle(color: Color(0xFF8E0000), fontWeight: FontWeight.bold))),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                // ===== KANAN: 3 TOMBOL TULISAN AJA, KE BAWAH! =====
+                                Column(
+                                  children: [
+                                    _tombolTulisan('DETAIL', Colors.teal, () {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                                    }),
+                                    const SizedBox(height: 8),
+                                    _tombolTulisan('EDIT', Colors.blue, () {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                                    }),
+                                    const SizedBox(height: 8),
+                                    _tombolTulisan('HAPUS', Colors.red, () => _hapusArisan(context, a)),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },
