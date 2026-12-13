@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import 'add_screen.dart';
+import 'tambah_screen.dart';
 import 'detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -103,9 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<ArisanProvider>();
     final all = provider.list;
-    final totalArisan = all.length;
-    final totalPerBulan = all.fold<int>(0, (sum, e) => sum + e.nominal);
-    final belumBayar = all.where((e) => !e.isPaid).length;
 
     var filtered = all.where((e) => e.nama.toLowerCase().contains(search.toLowerCase())).toList();
     if (filter == 'Belum Bayar') filtered = filtered.where((e) => !e.isPaid).toList();
@@ -117,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 50),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
               decoration: const BoxDecoration(color: Color(0xFFF76C8A), borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30))),
               child: Row(
                 children: [
@@ -129,18 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            Transform.translate(
-              offset: const Offset(0, -35),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                decoration: BoxDecoration(color: const Color(0xFFFFD1DC), borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.pink.withOpacity(0.2), blurRadius: 12, offset: const Offset(0, 6))]),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [_topStat('Total Arisan', '$totalArisan'), _topStat('Total per Bulan', formatRp(totalPerBulan)), _topStat('Belum Bayar', '$belumBayar')],
-                ),
-              ),
-            ),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -216,16 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddScreen())),
-        backgroundColor: const Color(0xFFF76C8A),
-        child: const Icon(Icons.add, color: Colors.white, size: 32),
-      ),
     );
-  }
-
-  Widget _topStat(String label, String value) {
-    return Column(children: [Text(label, style: const TextStyle(fontSize: 13)), const SizedBox(height: 6), Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF8E0000)))]);
   }
 
   Widget _filterBtn(String label) {
