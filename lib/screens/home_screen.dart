@@ -168,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final isPaid = a.isPaid;
                         return GestureDetector(
                           onTap: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: false)));
                           },
                           child: Container(
                             margin: const EdgeInsets.only(bottom: 14),
@@ -177,7 +177,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // ===== KIRI: ISI ARISAN =====
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,15 +193,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                // ===== KANAN: 3 TOMBOL TULISAN AJA, KE BAWAH! =====
                                 Column(
                                   children: [
                                     _tombolTulisan('DETAIL', Colors.teal, () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: false)));
                                     }),
                                     const SizedBox(height: 8),
                                     _tombolTulisan('EDIT', Colors.blue, () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a)));
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: true)));
                                     }),
                                     const SizedBox(height: 8),
                                     _tombolTulisan('HAPUS', Colors.red, () => _hapusArisan(context, a)),

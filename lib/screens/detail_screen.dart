@@ -5,7 +5,8 @@ import '../providers/arisan_provider.dart';
 
 class DetailScreen extends StatefulWidget {
   final Arisan arisan;
-  const DetailScreen({super.key, required this.arisan});
+  final bool isEditing;
+  const DetailScreen({super.key, required this.arisan, this.isEditing = false});
   @override
   State<DetailScreen> createState() => _DetailScreenState();
 }
@@ -24,6 +25,7 @@ class _DetailScreenState extends State<DetailScreen> {
   void initState() {
     super.initState();
     _current = widget.arisan;
+    isEdit = widget.isEditing;
     _namaController = TextEditingController(text: _current.nama);
     _ownerController = TextEditingController(text: _current.owner);
     _nominalController = TextEditingController(text: _current.nominal.toString());
@@ -48,13 +50,6 @@ class _DetailScreenState extends State<DetailScreen> {
         title: Text(isEdit ? 'Edit Arisan' : 'Detail Arisan'),
         backgroundColor: Colors.pink,
         foregroundColor: Colors.white,
-        actions: [
-          if (!isEdit)
-            IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () => setState(() => isEdit = true),
-            ),
-        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -75,43 +70,9 @@ class _DetailScreenState extends State<DetailScreen> {
         Text('Cara Bayar: ${_current.caraBayar}', style: const TextStyle(fontSize: 16)),
         Text('Status: ${_current.isPaid ? 'Sudah Bayar ✅' : 'Belum Bayar ❌'}', style: const TextStyle(fontSize: 16)),
         const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
-            icon: const Icon(Icons.edit),
-            label: const Text('Edit'),
-            onPressed: () => setState(() => isEdit = true),
-          ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-            icon: const Icon(Icons.delete),
-            label: const Text('Hapus'),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: const Text('Hapus Arisan?'),
-                  content: Text('Yakin mau hapus ${_current.nama}?'),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-                    TextButton(
-                      onPressed: () {
-                        if (_current.id != null) context.read<ArisanProvider>().deleteArisan(_current.id!);
-                        Navigator.pop(context);
-                        Navigator.pop(context);
-                      },
-                      child: const Text('Hapus', style: TextStyle(color: Colors.red)),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+        const Text(
+          'Ini mode Detail, hanya untuk melihat. Untuk mengedit, kembali dan klik tombol EDIT.',
+          style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
         ),
       ],
     );
@@ -150,7 +111,6 @@ class _DetailScreenState extends State<DetailScreen> {
           onPressed: () async {
             final provider = context.read<ArisanProvider>();
 
-            // 1. Update data utama pake fungsi lama kamu (tanpa isPaid)
             await provider.updateArisan(
               _current.id!,
               _namaController.text,
@@ -160,7 +120,6 @@ class _DetailScreenState extends State<DetailScreen> {
               _caraBayar,
             );
 
-            // 2. Kalo status bayar-nya berubah, baru pake togglePaid
             if (_isPaid != _current.isPaid) {
               final temp = Arisan(
                 id: _current.id,
