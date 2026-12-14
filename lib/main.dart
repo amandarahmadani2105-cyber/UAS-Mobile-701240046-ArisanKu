@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-import 'package:sqflite/sqflite.dart';
 import 'providers/arisan_provider.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_screen.dart';
 
 void main() {
-  databaseFactory = databaseFactoryFfiWeb;
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -19,8 +17,17 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'ArisanKu',
-        theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFFFE4EC)),
-        home: const HomeScreen(),
+        theme: ThemeData(
+          primarySwatch: Colors.pink,
+          useMaterial3: false,
+          scaffoldBackgroundColor: const Color(0xFFFFE4EC),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFFF76C8A),
+            foregroundColor: Colors.white,
+            centerTitle: true,
+          ),
+        ),
+        home: const MainScreen(),
       ),
     );
   }
