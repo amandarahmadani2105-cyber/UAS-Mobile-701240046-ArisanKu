@@ -3,7 +3,8 @@ import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
 
 class AddScreen extends StatefulWidget {
-  const AddScreen({super.key});
+  final VoidCallback? onSaved; // <- INI YANG BARU! Buat balik ke Beranda kalo dari navbar!
+  const AddScreen({super.key, this.onSaved});
   @override
   State<AddScreen> createState() => _AddScreenState();
 }
@@ -36,10 +37,19 @@ class _AddScreenState extends State<AddScreen> {
     final nominal = int.tryParse(nominalText) ?? 0;
 
     context.read<ArisanProvider>().addArisan(nama, owner, nominal, tanggal, _cara);
-    Navigator.pop(context);
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Berhasil disimpan! 💕'), backgroundColor: Colors.green),
     );
+
+    // 2. INI YANG DIBENERIN!
+    // Kalo dibuka dari navbar, balik ke tab Beranda
+    // Kalo dibuka dari tombol +, pop kayak dulu
+    if (widget.onSaved != null) {
+      widget.onSaved!();
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
