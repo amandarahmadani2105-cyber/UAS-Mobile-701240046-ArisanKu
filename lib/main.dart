@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/arisan_provider.dart';
 import 'screens/main_screen.dart';
+import 'services/notifikasi_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotifikasiService.init();
   runApp(const MyApp());
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
+import '../services/notifikasi_service.dart';
 
 class TambahScreen extends StatefulWidget {
   final VoidCallback? onSaved;
@@ -14,7 +15,7 @@ class _TambahScreenState extends State<TambahScreen> {
   final _nama = TextEditingController();
   final _owner = TextEditingController();
   final _nominal = TextEditingController();
-  String _tanggal = '2026-12-12';
+  String _tanggal = '2026-12-16';
   String _cara = 'Transfer';
 
   @override
@@ -79,10 +80,31 @@ class _TambahScreenState extends State<TambahScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.pink),
-                  onPressed: () {
+                  onPressed: () async {
                     if (_formKey.currentState!.validate()) {
-                      // INI YANG DIBENERIN! AWAIT-NYA DIHAPUS!
-                      context.read<ArisanProvider>().addArisan(_nama.text, _owner.text, int.parse(_nominal.text), _tanggal, _cara);
+                      final arisanProvider = context.read<ArisanProvider>();
+                      final namaArisan = _nama.text;
+                      final ownerArisan = _owner.text;
+                      final nominal = int.parse(_nominal.text);
+                      final tanggalBayar = DateTime.parse(_tanggal);
+                      final caraBayar = _cara;
+
+                      arisanProvider.addArisan(namaArisan, ownerArisan, nominal, _tanggal, caraBayar);
+
+                      try {
+                        // ID DIBENERIN - PAKE % 100000 BIAR KECIL, GAK ERROR LAGI
+                        final idNotif = DateTime.now().millisecondsSinceEpoch % 100000;
+                        await NotifikasiService.jadwalkan(
+                          id: idNotif,
+                          namaArisan: namaArisan,
+                          owner: ownerArisan,
+                          nominal: nominal,
+                          tanggalBayar: tanggalBayar,
+                        );
+                      } catch (e) {
+                        debugPrint('Notif gagal: $e');
+                      }
+
                       if (mounted) {
                         if (widget.onSaved != null) {
                           widget.onSaved!();

@@ -1,17 +1,32 @@
-# apk_arisanku
+# ArisanKu 💰
 
-A new Flutter project.
+Aplikasi arisan digital yang bikin ngatur arisan jadi gampang, rapi, dan no ribet!
 
-## Getting Started
+Dibuat untuk memenuhi UAS Mata Kuliah Mobile Programming.
 
-This project is a starting point for a Flutter application.
+## ✨ Fitur Utama
 
-A few resources to get you started if this is your first Flutter project:
+- **Dashboard Arisan:** Lihat semua arisan yang Adel ikutin
+- **Buat Arisan Baru:** Bikin kelompok arisan baru dengan gampang
+- **Detail Arisan:** Lihat anggota, jadwal kocokan, dan iuran
+- **Tambah Anggota:** Tambahin anggota baru ke arisan
+- **Riwayat Pembayaran:** Catat siapa yang udah bayar / belum
+- **Kocokan Arisan:** Fitur kocok pemenang arisan
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 🛠️ Teknologi yang Dipake
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter
+- Dart
+- SQLite (Database Lokal)
+
+## 👩‍💻 Dibuat Oleh
+
+**Nama:** Amanda Rahmadani
+**NIM:** 701240046
+**Mata Kuliah:** Mobile Programing
+
+## 🚀 Cara Jalanin
+
+```bash
+flutter pub get
+flutter run

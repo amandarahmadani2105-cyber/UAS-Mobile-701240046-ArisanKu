@@ -13,7 +13,7 @@ class ProfilScreen extends StatefulWidget {
 }
 
 class _ProfilScreenState extends State<ProfilScreen> {
-  String nama = 'Amanda Rahmadani';
+  String nama = '';
   Uint8List? fotoBytes;
   final namaC = TextEditingController();
 
@@ -26,7 +26,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     setState(() {
-      nama = p.getString('nama') ?? 'Amanda Rahmadani';
+      nama = p.getString('nama') ?? '';
       final f = p.getString('foto');
       if (f != null) fotoBytes = base64Decode(f);
     });
@@ -74,15 +74,16 @@ class _ProfilScreenState extends State<ProfilScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFE4EC),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 430),
-          child: SingleChildScrollView(
+      body: SingleChildScrollView(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
             child: Column(
               children: [
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.only(top: 20, bottom: 18),
+                  padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 10, bottom: 18),
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(colors: [Color(0xFFF76C8A), Color(0xFFFF8FA3)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                     borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30)),
