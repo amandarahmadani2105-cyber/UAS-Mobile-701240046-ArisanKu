@@ -60,4 +60,4 @@ flutter run
 
 ## 🎥 Video Penjelasan
 
-> Video akan diunggah ke YouTube (unlisted)
+> Bisa Tonton Video Penjelasan yang di Upload
