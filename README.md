@@ -40,28 +40,30 @@ flutter pub get
 flutter run
 ```  
 
-
 ## 📱 Screenshot
 
-| Beranda | Tambah Arisan |
+| Beranda Kosong | Beranda Setelah Tambah Arisan |
 | :---: | :---: |
-| ![Beranda](screenshots/01_dashboard/01_dashboard_kosong_sebelum_menambahkan_arisan.jpg) | ![Tambah](screenshots/02_tambah/01_tampilan_tambah_arisan.jpg) |
+| ![Beranda Kosong](screenshots/01_dashboard/01_dashboard_kosong_sebelum_menambahkan_arisan.jpg) | ![Beranda Setelah Tambah](screenshots/01_dashboard/02_dashboard_sesudah_menambahkan_arisan.jpg) |
 
-| Detail | Laporan |
+| Tambah Arisan | Detail |
 | :---: | :---: |
-| ![Detail](screenshots/03_detail/01_tampilan_detail_arisan.jpg) | ![Laporan](screenshots/04_Laporan/01_tampilan_laporan.jpg) |
+| ![Tambah](screenshots/02_tambah/01_tampilan_tambah_arisan.jpg) | ![Detail](screenshots/03_detail/01_tampilan_detail_arisan.jpg) |
 
-| Profil | Notifikasi |
+| Laporan | Profil |
 | :---: | :---: |
-| ![Profil](screenshots/05_Profil/03_tampilan_setelah_tambah_nama_dan_foto_profil.jpg) | ![Notifikasi](screenshots/06_notifikasi/01_tampilan_tombol_pengingat_atau_notifikasi.jpg) |
+| ![Laporan](screenshots/04_Laporan/01_tampilan_laporan.jpg) | ![Profil](screenshots/05_Profil/03_tampilan_setelah_tambah_nama_dan_foto_profil.jpg) |
 
-| Tes Notifikasi |
-| :---: |
-| ![Tes Notifikasi](screenshots/06_notifikasi/02_tes_notifikasi_berhasil.jpg) |
+| Notifikasi | Tes Notifikasi |
+| :---: | :---: |
+| ![Notifikasi](screenshots/06_notifikasi/01_tampilan_tombol_pengingat_atau_notifikasi.jpg) | ![Tes Notifikasi](screenshots/06_notifikasi/02_tes_notifikasi_berhasil.jpg) |
+
 
 ## 📦 Unduh APK
 
-> APK release akan diunggah ke GitHub Releases (v1.0.0)
+> Unduh APK release di sini: [ArisanKu_701240046_v1.0.0.apk](https://github.com/amandarahmadani/UAS-Mobile-701240046-ArisanKu/releases/download/v1.0.0/ArisanKu_701240046_v1.0.0.apk)
+>
+> Atau buka halaman Releases: https://github.com/amandarahmadani/UAS-Mobile-701240046-ArisanKu/releases/tag/v1.0.0
 
 ## 🎥 Video Penjelasan
 
