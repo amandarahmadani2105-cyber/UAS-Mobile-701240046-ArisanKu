@@ -61,9 +61,9 @@ flutter run
 
 ## 📦 Unduh APK
 
-> Unduh APK release di sini: [ArisanKu_701240046_v1.0.0.apk](https://github.com/amandarahmadani/UAS-Mobile-701240046-ArisanKu/releases/download/v1.0.0/ArisanKu_701240046_v1.0.0.apk)
+> Unduh APK release di sini: [ArisanKu_701240046_v1.0.0.apk](https://github.com/amandarahmadani2105-cyber/UAS-Mobile-701240046-ArisanKu/releases/download/v1.0.0/ArisanKu_701240046_v1.0.0.apk)
 >
-> Atau buka halaman Releases: https://github.com/amandarahmadani/UAS-Mobile-701240046-ArisanKu/releases/tag/v1.0.0
+> Atau buka halaman Releases: https://github.com/amandarahmadani2105-cyber/UAS-Mobile-701240046-ArisanKu/releases/tag/v1.0.0
 
 ## 🎥 Video Penjelasan
 
