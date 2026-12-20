@@ -40,19 +40,24 @@ flutter pub get
 flutter run
 ```  
 
+
 ## 📱 Screenshot
 
 | Beranda | Tambah Arisan |
 | :---: | :---: |
-| ![Beranda](screenshots/01_dashboard/01_dashboard.jpg) | ![Tambah](screenshots/02_tambah/01_tampilan_halaman_tambah.jpg) |
+| ![Beranda](screenshots/01_dashboard/01_dashboard_kosong_sebelum_menambahkan_arisan.jpg) | ![Tambah](screenshots/02_tambah/01_tampilan_tambah_arisan.jpg) |
 
 | Detail | Laporan |
 | :---: | :---: |
-| ![Detail](screenshots/03_detail/01_tampilan_detail.jpg) | ![Laporan](screenshots/04_Laporan/01_tampilan_laporan.jpg) |
+| ![Detail](screenshots/03_detail/01_tampilan_detail_arisan.jpg) | ![Laporan](screenshots/04_Laporan/01_tampilan_laporan.jpg) |
 
 | Profil | Notifikasi |
 | :---: | :---: |
 | ![Profil](screenshots/05_Profil/03_tampilan_setelah_tambah_nama_dan_foto_profil.jpg) | ![Notifikasi](screenshots/06_notifikasi/01_tampilan_tombol_pengingat_atau_notifikasi.jpg) |
+
+| Tes Notifikasi |
+| :---: |
+| ![Tes Notifikasi](screenshots/06_notifikasi/02_tes_notifikasi_berhasil.jpg) |
 
 ## 📦 Unduh APK
 
