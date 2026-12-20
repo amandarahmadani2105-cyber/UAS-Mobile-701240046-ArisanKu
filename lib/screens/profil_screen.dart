@@ -104,7 +104,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                             ),
                           ),
                           Positioned(
-                            bottom: 0, right: 0,
+                            bottom: 0,
+                            right: 0,
                             child: GestureDetector(
                               onTap: _gantiFoto,
                               child: Container(
@@ -138,13 +139,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         children: [
                           const Text('Member ArisanKu • since 2026', style: TextStyle(color: Colors.grey)),
                           const SizedBox(width: 8),
-                          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFFFD1DC), borderRadius: BorderRadius.circular(20)), child: const Text('Member', style: TextStyle(color: Color(0xFFC2185B), fontSize: 12, fontWeight: FontWeight.bold))),
+                          Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(color: const Color(0xFFFFD1DC), borderRadius: BorderRadius.circular(20)),
+                              child: const Text('Member', style: TextStyle(color: Color(0xFFC2185B), fontSize: 12, fontWeight: FontWeight.bold))),
                         ],
                       ),
                       const SizedBox(height: 20),
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 18),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 10, offset: const Offset(0, 4))]),
+                        decoration: BoxDecoration(
+                            color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 10, offset: const Offset(0, 4))]),
                         child: Row(
                           children: [
                             Expanded(child: _stat(Icons.account_balance_wallet, 'Total Arisan', '${all.length}')),

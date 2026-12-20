@@ -8,6 +8,18 @@ import '../models/arisan.dart';
 class DatabaseHelper {
   static Database? _db;
 
+  static Future<void> _buatTabel(Database db, int v) async {
+    await db.execute('CREATE TABLE arisan(id INTEGER PRIMARY KEY, nama TEXT, owner TEXT, nominal INTEGER, tanggalBayar TEXT, jamBayar TEXT DEFAULT \'08:00\', caraBayar TEXT, isPaid INTEGER DEFAULT 0)');
+  }
+
+  // Database lama (versi 1) belum punya kolom jamBayar. Ditambahkan di sini
+  // supaya arisan yang sudah tersimpan tidak ikut terhapus.
+  static Future<void> _upgrade(Database db, int lama, int baru) async {
+    if (lama < 2) {
+      await db.execute('ALTER TABLE arisan ADD COLUMN jamBayar TEXT DEFAULT \'08:00\'');
+    }
+  }
+
   Future<Database?> _getDb() async {
     if (_db != null) return _db;
     try {
@@ -17,10 +29,9 @@ class DatabaseHelper {
         _db = await factory.openDatabase(
           'arisan.db',
           options: OpenDatabaseOptions(
-            version: 1,
-            onCreate: (db, v) async {
-              await db.execute('CREATE TABLE arisan(id INTEGER PRIMARY KEY, nama TEXT, owner TEXT, nominal INTEGER, tanggalBayar TEXT, caraBayar TEXT, isPaid INTEGER DEFAULT 0)');
-            },
+            version: 2,
+            onCreate: _buatTabel,
+            onUpgrade: _upgrade,
           ),
         );
       } else {
@@ -28,10 +39,9 @@ class DatabaseHelper {
         final path = await getDatabasesPath();
         _db = await openDatabase(
           '$path/arisan.db',
-          version: 1,
-          onCreate: (db, v) async {
-            await db.execute('CREATE TABLE arisan(id INTEGER PRIMARY KEY, nama TEXT, owner TEXT, nominal INTEGER, tanggalBayar TEXT, caraBayar TEXT, isPaid INTEGER DEFAULT 0)');
-          },
+          version: 2,
+          onCreate: _buatTabel,
+          onUpgrade: _upgrade,
         );
       }
     } catch (_) {}

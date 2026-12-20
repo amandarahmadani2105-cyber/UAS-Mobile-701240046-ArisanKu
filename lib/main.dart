@@ -7,6 +7,9 @@ import 'services/notifikasi_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotifikasiService.init();
+  // Buat ngetes cepat tanpa nunggu: buka komentar baris di bawah, notifnya
+  // muncul 1 menit kemudian, plus satu notif berisi jumlah jadwal dan zona waktu.
+  // NotifikasiService.tesJadwal();
   runApp(const MyApp());
 }
 

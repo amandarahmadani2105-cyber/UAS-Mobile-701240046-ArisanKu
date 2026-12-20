@@ -15,6 +15,8 @@ class _EditScreenState extends State<EditScreen> {
   late TextEditingController _nama;
   late TextEditingController _owner;
   late TextEditingController _nominal;
+  // Harus sama persis dengan pilihan di halaman Tambah
+  static const _pilihanCara = ['Transfer', 'Cash', 'QRIS'];
   late String _cara;
 
   @override
@@ -23,7 +25,9 @@ class _EditScreenState extends State<EditScreen> {
     _nama = TextEditingController(text: widget.arisan.nama);
     _owner = TextEditingController(text: widget.arisan.owner);
     _nominal = TextEditingController(text: widget.arisan.nominal.toString());
-    _cara = widget.arisan.caraBayar;
+    // Cara bayar yang tidak ada di daftar bikin DropdownButton error,
+    // jadi dibalikin ke Transfer dulu.
+    _cara = _pilihanCara.contains(widget.arisan.caraBayar) ? widget.arisan.caraBayar : 'Transfer';
   }
 
   @override
@@ -42,7 +46,7 @@ class _EditScreenState extends State<EditScreen> {
               const SizedBox(height: 12),
               TextFormField(controller: _nominal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal', border: OutlineInputBorder()), validator: (v) => v == null || v.isEmpty ? 'Wajib diisi' : null),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(value: _cara, items: ['Transfer', 'Cash', 'QRIS'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(), onChanged: (v) => setState(() => _cara = v!), decoration: const InputDecoration(labelText: 'Cara Bayar', border: OutlineInputBorder())),
+              DropdownButtonFormField<String>(value: _cara, items: _pilihanCara.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(), onChanged: (v) => setState(() => _cara = v!), decoration: const InputDecoration(labelText: 'Cara Bayar', border: OutlineInputBorder())),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,

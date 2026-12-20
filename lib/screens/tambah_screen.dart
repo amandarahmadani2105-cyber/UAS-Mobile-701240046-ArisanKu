@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import '../services/notifikasi_service.dart';
+import '../utils/format_jam.dart';
 
 class TambahScreen extends StatefulWidget {
   final VoidCallback? onSaved;
@@ -15,8 +15,51 @@ class _TambahScreenState extends State<TambahScreen> {
   final _nama = TextEditingController();
   final _owner = TextEditingController();
   final _nominal = TextEditingController();
-  String _tanggal = '2026-12-16';
+  // Default tanggal hari ini, biar tidak pernah kedaluwarsa
+  String _tanggal = DateTime.now().toIso8601String().substring(0, 10);
+  // Jam pengingat arisan ini
+  TimeOfDay _jam = const TimeOfDay(hour: 8, minute: 0);
   String _cara = 'Transfer';
+
+  // Notif dikirim pada detik ke-00 menit itu. Jadi memilih menit yang sedang
+  // berjalan sudah terlambat, sedetik pun.
+  bool _sudahLewat() {
+    final d = DateTime.tryParse(_tanggal);
+    if (d == null) return false;
+    final waktuNotif = DateTime(d.year, d.month, d.day, _jam.hour, _jam.minute);
+    return !waktuNotif.isAfter(DateTime.now());
+  }
+
+  Future<bool> _konfirmasiLewat() async {
+    final jawab = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Jam Sudah Lewat'),
+        content: Text(
+          'Pengingat jam $_jamTampil pada $_tanggal sudah terlewat, '
+          'jadi notifikasinya tidak akan dipasang.\n\n'
+          'Pilih jam minimal 2 menit dari sekarang.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Ubah Jam')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simpan Tanpa Notif')),
+        ],
+      ),
+    );
+    return jawab ?? false;
+  }
+
+  // Bentuk yang disimpan ke database, tetap 24 jam biar notif tetap jalan
+  String get _jamTeks => jam24Dari(_jam);
+
+  // Bentuk yang dibaca user di layar, 12 jam pakai AM/PM
+  String get _jamTampil => formatJam12Dari(_jam);
+
+  // Jam sekarang, buat dibandingkan di pesan peringatan
+  String get _jamSekarang {
+    final n = DateTime.now();
+    return formatJam12(jam24Dari(TimeOfDay(hour: n.hour, minute: n.minute)));
+  }
 
   @override
   void dispose() {
@@ -75,6 +118,31 @@ class _TambahScreenState extends State<TambahScreen> {
                   if (d != null) setState(() => _tanggal = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
                 },
               ),
+              ListTile(
+                title: Text('Jam Pengingat: $_jamTampil'),
+                subtitle: _sudahLewat()
+                    ? Text(
+                        '⚠ Jam $_jamTampil sudah lewat (sekarang $_jamSekarang), '
+                        'notif tidak akan dipasang.',
+                        style: const TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.bold),
+                      )
+                    : const Text('Notif H-1 dan hari-H dikirim jam ini', style: TextStyle(fontSize: 12)),
+                trailing: Icon(Icons.alarm, color: _sudahLewat() ? Colors.red : null),
+                onTap: () async {
+                  final t = await showTimePicker(
+                    context: context,
+                    initialTime: _jam,
+                    helpText: 'Jam Pengingat Arisan',
+                    // Paksa 12 jam AM/PM, biar tidak tertukar pagi dan sore.
+                    // Yang disimpan tetap 24 jam lewat jam24Dari().
+                    builder: (ctx, child) => MediaQuery(
+                      data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: false),
+                      child: child!,
+                    ),
+                  );
+                  if (t != null) setState(() => _jam = t);
+                },
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -86,26 +154,16 @@ class _TambahScreenState extends State<TambahScreen> {
                       final namaArisan = _nama.text;
                       final ownerArisan = _owner.text;
                       final nominal = int.parse(_nominal.text);
-                      final tanggalBayar = DateTime.parse(_tanggal);
                       final caraBayar = _cara;
 
-                      arisanProvider.addArisan(namaArisan, ownerArisan, nominal, _tanggal, caraBayar);
+                      // Jam yang sudah lewat tidak bisa dijadwalkan. Ditahan dulu
+                      // dengan dialog, biar tidak dikira notifnya yang rusak.
+                      if (_sudahLewat() && !await _konfirmasiLewat()) return;
 
-                      try {
-                        // ID DIBENERIN - PAKE % 100000 BIAR KECIL, GAK ERROR LAGI
-                        final idNotif = DateTime.now().millisecondsSinceEpoch % 100000;
-                        await NotifikasiService.jadwalkan(
-                          id: idNotif,
-                          namaArisan: namaArisan,
-                          owner: ownerArisan,
-                          nominal: nominal,
-                          tanggalBayar: tanggalBayar,
-                        );
-                      } catch (e) {
-                        debugPrint('Notif gagal: $e');
-                      }
+                      // Notifikasinya diurus provider, biar ID-nya nyambung ke arisan
+                      arisanProvider.addArisan(namaArisan, ownerArisan, nominal, _tanggal, caraBayar, jam: _jamTeks);
 
-                      if (mounted) {
+                      if (context.mounted) {
                         if (widget.onSaved != null) {
                           widget.onSaved!();
                         } else {

@@ -1,21 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
+import '../utils/format_rupiah.dart';
 
 class LaporanScreen extends StatelessWidget {
   const LaporanScreen({super.key});
-
-  String formatRp(int n) {
-    String s = n.toString();
-    String out = '';
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      out = s[i] + out;
-      count++;
-      if (count == 3 && i != 0) { out = '.$out'; count = 0; }
-    }
-    return 'Rp $out';
-  }
 
   @override
   Widget build(BuildContext context) {

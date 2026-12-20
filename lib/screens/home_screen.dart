@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/arisan_provider.dart';
-import 'tambah_screen.dart';
+import '../widgets/arisan_card.dart';
 import 'detail_screen.dart';
+import '../utils/format_rupiah.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,18 +19,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     Future.microtask(() => context.read<ArisanProvider>().loadArisan());
-  }
-
-  String formatRp(int n) {
-    String s = n.toString();
-    String out = '';
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      out = s[i] + out;
-      count++;
-      if (count == 3 && i != 0) { out = '.$out'; count = 0; }
-    }
-    return 'Rp $out';
   }
 
   void _showNotif() {
@@ -86,19 +75,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _tombolTulisan(String label, Color warna, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 72,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(10)),
-        child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ArisanProvider>();
@@ -151,50 +127,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemCount: filtered.length,
                       itemBuilder: (context, i) {
                         final a = filtered[i];
-                        final isPaid = a.isPaid;
-                        return GestureDetector(
+                        return ArisanCard(
+                          arisan: a,
+                          formatRp: formatRp,
                           onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: false)));
                           },
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 14),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 3))]),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(children: [Expanded(child: Text(a.nama, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, decoration: isPaid ? TextDecoration.lineThrough : null, color: isPaid ? Colors.grey : Colors.black))), Checkbox(value: isPaid, activeColor: const Color(0xFFF76C8A), onChanged: (_) => context.read<ArisanProvider>().togglePaid(a))]),
-                                      Text('Owner • ${a.owner}', style: const TextStyle(fontSize: 15)),
-                                      const SizedBox(height: 10),
-                                      Text(formatRp(a.nominal), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isPaid ? Colors.grey : const Color(0xFFC62828), decoration: isPaid ? TextDecoration.lineThrough : null)),
-                                      const SizedBox(height: 4),
-                                      Text('Tiap tgl ${a.tanggalBayar} • ${a.caraBayar}'),
-                                      const SizedBox(height: 10),
-                                      isPaid ? const Text('✓ Sudah Bayar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)) : Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFCDD2), borderRadius: BorderRadius.circular(10)), child: const Text('⚠️ Belum Bayar', style: TextStyle(color: Color(0xFF8E0000), fontWeight: FontWeight.bold))),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Column(
-                                  children: [
-                                    _tombolTulisan('DETAIL', Colors.teal, () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: false)));
-                                    }),
-                                    const SizedBox(height: 8),
-                                    _tombolTulisan('EDIT', Colors.blue, () {
-                                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: true)));
-                                    }),
-                                    const SizedBox(height: 8),
-                                    _tombolTulisan('HAPUS', Colors.red, () => _hapusArisan(context, a)),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
+                          onTogglePaid: () => context.read<ArisanProvider>().togglePaid(a),
+                          onDetail: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: false)));
+                          },
+                          onEdit: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(arisan: a, isEditing: true)));
+                          },
+                          onDelete: () => _hapusArisan(context, a),
                         );
                       },
                     ),

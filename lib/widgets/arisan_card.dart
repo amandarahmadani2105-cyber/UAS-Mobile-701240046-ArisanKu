@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/format_jam.dart';
 
 class ArisanCard extends StatelessWidget {
   final dynamic arisan;
@@ -54,7 +55,7 @@ class ArisanCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(formatRp(arisan.nominal), style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isPaid ? Colors.grey : const Color(0xFFC62828), decoration: isPaid ? TextDecoration.lineThrough : null)),
                   const SizedBox(height: 4),
-                  Text('Tiap tgl ${arisan.tanggalBayar} • ${arisan.caraBayar}'),
+                  Text('Tiap tgl ${arisan.tanggalBayar} jam ${formatJam12(arisan.jamBayar)} • ${arisan.caraBayar}'),
                   const SizedBox(height: 10),
                   isPaid ? const Text('✓ Sudah Bayar', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)) : Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFCDD2), borderRadius: BorderRadius.circular(10)), child: const Text('⚠️ Belum Bayar', style: TextStyle(color: Color(0xFF8E0000), fontWeight: FontWeight.bold))),
                 ],
