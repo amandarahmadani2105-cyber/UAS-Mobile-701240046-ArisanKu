@@ -67,4 +67,4 @@ flutter run
 
 ## 🎥 Video Penjelasan
 
-> Bisa Tonton Video Penjelasan yang di Upload
+> https://drive.google.com/file/d/1OUlkhP-iNdzogxW9DMRsNtQYI5ZdWeC1/view
